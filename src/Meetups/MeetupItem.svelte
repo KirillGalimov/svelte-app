@@ -1,17 +1,26 @@
 <script>
+  import { createEventDispatcher } from 'svelte';
   import Button from '../UI/Button.svelte';
+  import Badge from '../UI/Badge.svelte';
 
+  export let id;
   export let title;
   export let subtitle;
   export let imageUrl;
   export let description;
   export let address;
   export let email;
+  export let isFavorite;
+
+  const dispatch = createEventDispatcher();
 </script>
 
 <article>
   <header>
     <h1>{title}</h1>
+    {#if isFavorite}
+      <Badge>FAVORITE</Badge>
+    {/if}
     <h2>{subtitle}</h2>
     <p>{address}</p>
   </header>
@@ -22,9 +31,15 @@
     <p>{description}</p>
   </div>
   <footer>
-    <Button href="mailto:{email}" caption="Contact" />
-    <Button type="button" caption="Favorite" mode="outline" />
-    <Button type="button" caption="Show Details" />
+    <Button href="mailto:{email}">Contact</Button>
+    <Button
+      mode="outline"
+      color={isFavorite ? null : 'success'}
+      on:click={() => dispatch('togglefavorite', id)}
+    >
+      {isFavorite ? 'Unfavorite' : 'Favorite'}
+    </Button>
+    <Button>Show Details</Button>
   </footer>
 </article>
 

@@ -1,8 +1,8 @@
 <script>
+  import EditMeetup from './Meetups/EditMeetup.svelte';
   import MeetupGrid from './Meetups/MeetupGrid.svelte';
   import Button from './UI/Button.svelte';
   import Header from './UI/Header.svelte';
-  import TextInput from './UI/TextInput.svelte';
 
   let title = '';
   let subtitle = '';
@@ -22,6 +22,7 @@
         'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Caffe_Nero_coffee_bar%2C_High_St%2C_Sutton%2C_Surrey%2C_Greater_London.JPG/800px-Caffe_Nero_coffee_bar%2C_High_St%2C_Sutton%2C_Surrey%2C_Greater_London.JPG',
       address: '27th Nerd Road, 32523 New York',
       contactEmail: 'code@test.com',
+      isFavorite: false,
     },
     {
       id: 'm2',
@@ -32,10 +33,17 @@
         'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Olympic_swimming_pool_%28Tbilisi%29.jpg/800px-Olympic_swimming_pool_%28Tbilisi%29.jpg',
       address: '27th Nerd Road, 32523 New York',
       contactEmail: 'swim@test.com',
+      isFavorite: false,
     },
   ];
 
-  function addMeetup() {
+  let editMode;
+
+  function addMeetup(event) {
+    const { title, subtitle, description, imageUrl, email, address } =
+      event.detail;
+    console.log(event);
+
     const newMeetup = {
       id: Math.random().toString(),
       title,
@@ -47,27 +55,34 @@
     };
 
     meetups = [newMeetup, ...meetups];
+
+    editMode = null;
+  }
+
+  function toggleFavorite(event) {
+    const id = event.detail;
+    const updatedMeetup = { ...meetups.find(m => m.id === id) };
+    updatedMeetup.isFavorite = !updatedMeetup.isFavorite;
+    const meetupIndex = meetups.findIndex(m => m.id === id);
+    const updatedMeetups = [...meetups];
+    updatedMeetups[meetupIndex] = updatedMeetup;
+    meetups = updatedMeetups;
+  }
+
+  function cancelEdit() {
+    editMode = null;
   }
 </script>
 
 <Header />
 <main>
-  <form on:submit|preventDefault={addMeetup}>
-    <TextInput type="text" id="title" label="Title" value={title} />
-    <TextInput type="text" id="subtitle" label="Subtitle" value={subtitle} />
-    <TextInput type="text" id="address" label="Address" value={address} />
-    <TextInput type="text" id="imageUrl" label="Image URL" value={imageUrl} />
-    <TextInput type="email" id="email" label="E-Mail" value={email} />
-    <TextInput
-      type="textarea"
-      rows="3"
-      id="description"
-      label="Description"
-      value={description}
-    />
-    <Button type="submit" caption="Save" />
-  </form>
-  <MeetupGrid {meetups} />
+  <div class="meetup-controls">
+    <Button on:click={() => (editMode = 'add')}>New Meetup</Button>
+  </div>
+  {#if editMode === 'add'}
+    <EditMeetup on:save={addMeetup} on:cancel={cancelEdit} />
+  {/if}
+  <MeetupGrid {meetups} on:togglefavorite={toggleFavorite} />
 </main>
 
 <style>
@@ -75,9 +90,7 @@
     margin-top: 5rem;
   }
 
-  form {
-    width: 30rem;
-    max-width: 90%;
-    margin: auto;
+  .meetup-controls {
+    margin: 1rem;
   }
 </style>

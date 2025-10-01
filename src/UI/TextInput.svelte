@@ -1,9 +1,9 @@
 <script>
-  export let type;
+  export let type = 'text';
   export let id;
   export let label;
   export let value;
-  export let rows;
+  export let rows = null;
 </script>
 
 <div class="form-control">
