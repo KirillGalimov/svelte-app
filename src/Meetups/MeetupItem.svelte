@@ -2,6 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import Button from '../UI/Button.svelte';
   import Badge from '../UI/Badge.svelte';
+  import meetupsStore from './meetups-store';
 
   export let id;
   export let title;
@@ -13,6 +14,10 @@
   export let isFavorite;
 
   const dispatch = createEventDispatcher();
+
+  function toggleFavorite() {
+    meetupsStore.toggleFavorite(id);
+  }
 </script>
 
 <article>
@@ -31,15 +36,15 @@
     <p>{description}</p>
   </div>
   <footer>
-    <Button href="mailto:{email}">Contact</Button>
+    <Button mode="outline" on:click={() => dispatch('edit', id)}>Edit</Button>
     <Button
       mode="outline"
       color={isFavorite ? null : 'success'}
-      on:click={() => dispatch('togglefavorite', id)}
+      on:click={toggleFavorite}
     >
       {isFavorite ? 'Unfavorite' : 'Favorite'}
     </Button>
-    <Button>Show Details</Button>
+    <Button on:click={() => dispatch('showdetails', id)}>Show Details</Button>
   </footer>
 </article>
 
@@ -69,6 +74,7 @@
   }
 
   h1 {
+    display: inline-block;
     font-size: 1.25rem;
     margin: 0.5rem 0;
     font-family: 'Roboto Slab', sans-serif;

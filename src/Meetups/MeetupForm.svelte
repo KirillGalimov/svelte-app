@@ -3,7 +3,10 @@
   import Button from '../UI/Button.svelte';
   import TextInput from '../UI/TextInput.svelte';
   import Modal from '../UI/Modal.svelte';
+  import meetupsStore from './meetups-store';
   import { isEmpty, isValidEmail } from '../helpers/validation';
+
+  export let id = null;
 
   let title = '';
   let subtitle = '';
@@ -11,6 +14,20 @@
   let imageUrl = '';
   let email = '';
   let description = '';
+
+  if (id) {
+    const unsubscribe = meetupsStore.subscribe(items => {
+      const selectedMeetup = items.find(i => i.id === id);
+      title = selectedMeetup.title;
+      subtitle = selectedMeetup.subtitle;
+      address = selectedMeetup.address;
+      imageUrl = selectedMeetup.imageUrl;
+      email = selectedMeetup.contactEmail;
+      description = selectedMeetup.description;
+    });
+
+    unsubscribe();
+  }
 
   const dispatch = createEventDispatcher();
 
@@ -29,22 +46,35 @@
     descriptionValid;
 
   function submitForm() {
-    dispatch('save', {
+    const meetupData = {
       title,
       subtitle,
-      address,
-      imageUrl,
-      email,
       description,
-    });
+      imageUrl,
+      contactEmail: email,
+      address,
+    };
+
+    if (id) {
+      meetupsStore.updateMeetup(id, meetupData);
+    } else {
+      meetupsStore.addMeetup(meetupData);
+    }
+
+    closeForm();
   }
 
-  function cancelForm() {
-    dispatch('cancel');
+  function closeForm() {
+    dispatch('close');
+  }
+
+  function deleteMeetup() {
+    meetupsStore.deleteMeetup(id);
+    closeForm();
   }
 </script>
 
-<Modal title="Edit Meetup Data" on:cancel>
+<Modal title="Edit Meetup Data" on:close>
   <form on:submit|preventDefault={submitForm}>
     <TextInput
       id="title"
@@ -98,10 +128,11 @@
     />
   </form>
   <div slot="footer">
-    <Button type="button" mode="outline" on:click={cancelForm}>Cancel</Button>
-    <Button type="button" on:click={submitForm} disabled={!formValid}
-      >Save</Button
-    >
+    <Button mode="outline" on:click={closeForm}>Cancel</Button>
+    <Button on:click={submitForm} disabled={!formValid}>Save</Button>
+    {#if id}
+      <Button on:click={deleteMeetup}>Delete</Button>
+    {/if}
   </div>
 </Modal>
 

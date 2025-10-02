@@ -1,11 +1,28 @@
 <script>
+  import { createEventDispatcher } from 'svelte';
+  import Button from '../UI/Button.svelte';
+  import MeetupFilter from './MeetupFilter.svelte';
   import MeetupItem from './MeetupItem.svelte';
 
   export let meetups;
+
+  let favsOnly = false;
+
+  $: filteredMeetups = favsOnly ? meetups.filter(i => i.isFavorite) : meetups;
+
+  const dispatch = createEventDispatcher();
+
+  function setFilter(event) {
+    favsOnly = event.detail === 'favorites';
+  }
 </script>
 
+<section id="meetup-controls">
+  <Button on:click={() => dispatch('add')}>New Meetup</Button>
+  <MeetupFilter on:filter={setFilter} />
+</section>
 <section id="meetups">
-  {#each meetups as meetup}
+  {#each filteredMeetups as meetup}
     <MeetupItem
       id={meetup.id}
       title={meetup.title}
@@ -15,13 +32,20 @@
       address={meetup.address}
       email={meetup.email}
       isFavorite={meetup.isFavorite}
-      on:togglefavorite
+      on:showdetails
+      on:edit
     />
   {/each}
 </section>
 
 <style>
-  section {
+  #meetup-controls {
+    margin: 1rem;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  #meetups {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr;
@@ -29,7 +53,7 @@
   }
 
   @media (min-width: 768px) {
-    section {
+    #meetups {
       grid-template-columns: repeat(2, 1fr);
     }
   }
