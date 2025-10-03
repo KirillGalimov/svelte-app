@@ -45,7 +45,11 @@
     emailValid &&
     descriptionValid;
 
-  function submitForm() {
+  function closeForm() {
+    dispatch('close');
+  }
+
+  async function submitForm() {
     const meetupData = {
       title,
       subtitle,
@@ -53,24 +57,65 @@
       imageUrl,
       contactEmail: email,
       address,
+      isFavorite: false,
     };
 
     if (id) {
-      meetupsStore.updateMeetup(id, meetupData);
+      try {
+        const response = await fetch(
+          `https://svelte-app-api-default-rtdb.europe-west1.firebasedatabase.app/meetups/${id}.json`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(meetupData),
+          }
+        );
+        if (!response.ok) {
+          throw new Error('An error occurred, please try again!');
+        }
+        meetupsStore.updateMeetup(id, meetupData);
+        closeForm();
+      } catch (err) {
+        console.error(err);
+      }
     } else {
-      meetupsStore.addMeetup(meetupData);
+      try {
+        const response = await fetch(
+          'https://svelte-app-api-default-rtdb.europe-west1.firebasedatabase.app/meetups.json',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(meetupData),
+          }
+        );
+        if (!response.ok) {
+          throw new Error('An error occurred, please try again!');
+        }
+        const data = await response.json();
+        meetupsStore.addMeetup({ ...meetupData, id: data.name });
+        closeForm();
+      } catch (err) {
+        console.error(err);
+      }
     }
-
-    closeForm();
   }
 
-  function closeForm() {
-    dispatch('close');
-  }
-
-  function deleteMeetup() {
-    meetupsStore.deleteMeetup(id);
-    closeForm();
+  async function deleteMeetup() {
+    try {
+      const response = await fetch(
+        `https://svelte-app-api-default-rtdb.europe-west1.firebasedatabase.app/meetups/${id}.json`,
+        {
+          method: 'DELETE',
+        }
+      );
+      if (!response.ok) {
+        throw new Error('An error occurred, please try again!');
+      }
+      meetupsStore.deleteMeetup(id);
+      closeForm();
+    } catch (err) {
+      console.error(err);
+    }
   }
 </script>
 
