@@ -10,13 +10,29 @@
   export let imageUrl;
   export let description;
   export let address;
-  export let email;
   export let isFavorite;
 
   const dispatch = createEventDispatcher();
 
-  function toggleFavorite() {
-    meetupsStore.toggleFavorite(id);
+  async function toggleFavorite() {
+    try {
+      const response = await fetch(
+        `https://svelte-app-api-default-rtdb.europe-west1.firebasedatabase.app/meetups/${id}.json`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isFavorite: !isFavorite }),
+        }
+      );
+      if (!response.ok) {
+        throw new Error('An error occurred, please try again!');
+      }
+      meetupsStore.toggleFavorite(id);
+    } catch (err) {
+      console.log(err);
+    }
+
+    isLoading = false;
   }
 </script>
 
@@ -78,13 +94,6 @@
     font-size: 1.25rem;
     margin: 0.5rem 0;
     font-family: 'Roboto Slab', sans-serif;
-  }
-
-  h1.is-favorite {
-    background: #01a129;
-    color: white;
-    padding: 0 0.5rem;
-    border-radius: 5px;
   }
 
   h2 {

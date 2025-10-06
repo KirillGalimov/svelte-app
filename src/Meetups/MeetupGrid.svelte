@@ -23,6 +23,9 @@
   <Button on:click={() => dispatch('add')}>New Meetup</Button>
   <MeetupFilter on:filter={setFilter} />
 </section>
+{#if filteredMeetups.length === 0}
+  <p id="no-meetups">No meetups found, you can start adding some.</p>
+{/if}
 <section id="meetups">
   {#each filteredMeetups as meetup (meetup.id)}
     <div transition:scale animate:flip={{ duration: 300 }}>
@@ -54,6 +57,10 @@
     display: grid;
     grid-template-columns: 1fr;
     grid-gap: 1rem;
+  }
+
+  #no-meetups {
+    margin: 1rem;
   }
 
   @media (min-width: 768px) {
