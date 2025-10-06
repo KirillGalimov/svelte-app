@@ -2,7 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import Button from '../UI/Button.svelte';
   import Badge from '../UI/Badge.svelte';
-  import meetupsStore from './meetups-store';
+  import meetupsStore from '../../meetups-store';
 
   export let id;
   export let title;
@@ -11,6 +11,8 @@
   export let description;
   export let address;
   export let isFavorite;
+
+  let isLoading = false;
 
   const dispatch = createEventDispatcher();
 
@@ -29,7 +31,7 @@
       }
       meetupsStore.toggleFavorite(id);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
 
     isLoading = false;
@@ -60,7 +62,7 @@
     >
       {isFavorite ? 'Unfavorite' : 'Favorite'}
     </Button>
-    <Button on:click={() => dispatch('showdetails', id)}>Show Details</Button>
+    <Button href="/{id}">Show Details</Button>
   </footer>
 </article>
 

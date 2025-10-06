@@ -1,21 +1,10 @@
 <script>
   import { createEventDispatcher, onDestroy } from 'svelte';
-  import Button from '../UI/Button.svelte';
-  import meetupsStore from './meetups-store';
+  import Button from '../../components/UI/Button.svelte';
+  import meetupsStore from '../../meetups-store';
 
-  export let id;
-
-  let selectedMeetup;
-
-  const unsubscribe = meetupsStore.subscribe(items => {
-    selectedMeetup = items.find(i => i.id === id);
-  });
-
-  const dispatch = createEventDispatcher();
-
-  onDestroy(() => {
-    unsubscribe();
-  });
+  export let data;
+  let selectedMeetup = data.meetup;
 </script>
 
 <section>
@@ -27,7 +16,7 @@
     <h2>{selectedMeetup.subtitle} - {selectedMeetup.address}</h2>
     <p>{selectedMeetup.description}</p>
     <Button href="mailto:{selectedMeetup.contactEmail}">Contact</Button>
-    <Button mode="outline" on:click={() => dispatch('close')}>Close</Button>
+    <Button href="/" mode="outline">Close</Button>
   </div>
 </section>
 

@@ -3,8 +3,8 @@
   import Button from '../UI/Button.svelte';
   import TextInput from '../UI/TextInput.svelte';
   import Modal from '../UI/Modal.svelte';
-  import meetupsStore from './meetups-store';
-  import { isEmpty, isValidEmail } from '../helpers/validation';
+  import meetupsStore from '../../meetups-store';
+  import { isEmpty, isValidEmail } from '../../helpers/validation';
 
   export let id = null;
 
